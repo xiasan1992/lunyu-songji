@@ -1,0 +1,11 @@
+{
+  "appId": "com.lunyu.songji.app",
+  "appName": "论语诵记",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#FAF8F2"
+  }
+}

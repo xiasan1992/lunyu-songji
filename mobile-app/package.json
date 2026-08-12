@@ -1,0 +1,16 @@
+{
+  "name": "lunyu-songji-mobile",
+  "version": "1.1.0",
+  "description": "论语诵记 手机/平板版 (Capacitor)",
+  "private": true,
+  "scripts": {
+    "sync": "npx cap sync",
+    "add:android": "npx cap add android",
+    "build:android": "npx cap sync android && npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/android": "^6.1.2"
+  }
+}

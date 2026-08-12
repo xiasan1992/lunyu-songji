@@ -1,0 +1,15 @@
+{
+  "name": "lunyu-sync-server",
+  "version": "1.0.0",
+  "description": "论语诵记 - 账号与多设备同步服务端",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2",
+    "cors": "^2.8.5"
+  }
+}
