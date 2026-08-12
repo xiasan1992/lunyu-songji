@@ -1504,9 +1504,51 @@
             saveCustomSegments();
         }
         if (data.customBooks) {
-            customBooks = data.customBooks;
-            customChapters = data.customChapters || {};
-            customPassages = data.customPassages || {};
+            // Merge books by id (union, keep both local and remote)
+            var bookById = {};
+            for (var bi = 0; bi < customBooks.length; bi++) bookById[customBooks[bi].id] = customBooks[bi];
+            for (var bi2 = 0; bi2 < data.customBooks.length; bi2++) {
+                var rb = data.customBooks[bi2];
+                var lb = bookById[rb.id];
+                if (!lb) {
+                    bookById[rb.id] = rb;
+                } else {
+                    // Merge chapters by num
+                    var chByNum = {};
+                    (lb.chapters || []).forEach(function(c) { chByNum[c.num] = c; });
+                    (rb.chapters || []).forEach(function(c) { chByNum[c.num] = c; });
+                    bookById[rb.id] = Object.assign({}, rb, { chapters: Object.values(chByNum) });
+                }
+            }
+            customBooks = Object.keys(bookById).map(function(k) { return bookById[k]; });
+            // Merge custom chapters by key then by num
+            var rChapters = data.customChapters || {};
+            var allChKeys = new Set([].concat(Object.keys(customChapters), Object.keys(rChapters)));
+            var mergedChapters = {};
+            allChKeys.forEach(function(key) {
+                var lArr = Array.isArray(customChapters[key]) ? customChapters[key] : [];
+                var rArr = Array.isArray(rChapters[key]) ? rChapters[key] : [];
+                var byNum = {};
+                lArr.forEach(function(c) { byNum[c.num] = c; });
+                rArr.forEach(function(c) { byNum[c.num] = c; });
+                var arr = Object.keys(byNum).map(function(k) { return byNum[k]; });
+                if (arr.length > 0) mergedChapters[key] = arr;
+            });
+            customChapters = mergedChapters;
+            // Merge custom passages by key then by id
+            var rPassages = data.customPassages || {};
+            var allPKeys = new Set([].concat(Object.keys(customPassages), Object.keys(rPassages)));
+            var mergedPassages = {};
+            allPKeys.forEach(function(key) {
+                var lArr = Array.isArray(customPassages[key]) ? customPassages[key] : [];
+                var rArr = Array.isArray(rPassages[key]) ? rPassages[key] : [];
+                var byId = {};
+                lArr.forEach(function(p) { byId[p.id] = p; });
+                rArr.forEach(function(p) { byId[p.id] = p; });
+                var arr = Object.keys(byId).map(function(k) { return byId[k]; });
+                if (arr.length > 0) mergedPassages[key] = arr;
+            });
+            customPassages = mergedPassages;
             saveCustomBooks();
         }
         if (data.annotations) {
@@ -1538,6 +1580,8 @@
         }
         if (currentPage === "chapters") { renderChapterGrid(); renderOverallProgress(); }
         if (currentPage === "reading") { renderPassages(); renderReadingProgress(); }
+        if (currentPage === "bookshelf") renderBookshelf();
+        if (currentPage === "chapters") { renderChapterGrid(); renderOverallProgress(); }
         if (currentPage === "stats") renderStats();
     }
 

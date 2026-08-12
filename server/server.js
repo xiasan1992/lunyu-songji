@@ -134,6 +134,57 @@ function mergeCustomSegments(local, remote) {
     return merged;
 }
 
+// Merge custom books: union by book id, merge chapters
+function mergeCustomBooks(local, remote) {
+    const lArr = Array.isArray(local) ? local : [];
+    const rArr = Array.isArray(remote) ? remote : [];
+    const byId = {};
+    lArr.forEach(b => { byId[b.id] = b; });
+    rArr.forEach(b => {
+        const ex = byId[b.id];
+        if (!ex) { byId[b.id] = b; }
+        else {
+            const chById = {};
+            (ex.chapters || []).forEach(c => { chById[c.num] = c; });
+            (b.chapters || []).forEach(c => { chById[c.num] = c; });
+            byId[b.id] = Object.assign({}, b, { chapters: Object.values(chById) });
+        }
+    });
+    return Object.values(byId);
+}
+
+// Merge custom chapters: union by key, then by chapter num
+function mergeCustomChapters(local, remote) {
+    const merged = {};
+    const allKeys = new Set([].concat(Object.keys(local || {}), Object.keys(remote || {})));
+    allKeys.forEach(key => {
+        const lArr = Array.isArray((local||{})[key]) ? local[key] : [];
+        const rArr = Array.isArray((remote||{})[key]) ? remote[key] : [];
+        const byNum = {};
+        lArr.forEach(c => { byNum[c.num] = c; });
+        rArr.forEach(c => { byNum[c.num] = c; });
+        const arr = Object.values(byNum);
+        if (arr.length > 0) merged[key] = arr;
+    });
+    return merged;
+}
+
+// Merge custom passages: union by key, then by passage id
+function mergeCustomPassages(local, remote) {
+    const merged = {};
+    const allKeys = new Set([].concat(Object.keys(local || {}), Object.keys(remote || {})));
+    allKeys.forEach(key => {
+        const lArr = Array.isArray((local||{})[key]) ? local[key] : [];
+        const rArr = Array.isArray((remote||{})[key]) ? remote[key] : [];
+        const byId = {};
+        lArr.forEach(p => { byId[p.id] = p; });
+        rArr.forEach(p => { byId[p.id] = p; });
+        const arr = Object.values(byId);
+        if (arr.length > 0) merged[key] = arr;
+    });
+    return merged;
+}
+
 // ========== 上传同步（服务端合并）==========
 app.post('/api/sync', authMiddleware, (req, res) => {
     const { passageStats, customSegments, annotations, customBooks, customChapters, customPassages } = req.body;
@@ -143,9 +194,9 @@ app.post('/api/sync', authMiddleware, (req, res) => {
         passageStats: mergePassageStats(passageStats, remote.passageStats),
         customSegments: mergeCustomSegments(customSegments, remote.customSegments),
         annotations: mergeAnnotations(annotations, remote.annotations),
-        customBooks: customBooks || [],
-        customChapters: customChapters || {},
-        customPassages: customPassages || {},
+        customBooks: mergeCustomBooks(customBooks, remote.customBooks),
+        customChapters: mergeCustomChapters(customChapters, remote.customChapters),
+        customPassages: mergeCustomPassages(customPassages, remote.customPassages),
         syncedAt: Date.now()
     };
     db.syncData[req.username] = merged;
