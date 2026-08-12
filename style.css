@@ -668,9 +668,13 @@ body {
 
 /* ======= 响应式 ======= */
 @media (max-width: 600px) {
-    #main-nav { padding: 10px 16px; }
-    .nav-brand { font-size: 1.2rem; }
-    .nav-btn { padding: 8px 12px; font-size: 0.9rem; }
+    #main-nav { padding: 8px 12px; flex-wrap: wrap; gap: 4px; }
+    .nav-brand { font-size: 1.1rem; gap: 6px; flex-shrink: 0; }
+    .nav-version { display: none; }
+    .nav-font-toggle { padding: 4px 8px; font-size: .75rem; }
+    .nav-links { flex: 1; justify-content: flex-end; gap: 2px; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .nav-links::-webkit-scrollbar { display: none; }
+    .nav-btn { padding: 8px 8px; font-size: 0.85rem; flex-shrink: 0; }
     .hero-title { font-size: 2.2rem; }
     .hero-subtitle { font-size: 1rem; }
     .chapter-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
@@ -791,8 +795,9 @@ body {
 @media (max-width: 600px) {
     .modal-box { padding: 24px 20px; }
     .nav-btn .btn-text { display: none; }
-    .nav-btn .btn-icon { font-size: 1.3rem; }
+    .nav-btn .btn-icon { font-size: 1.2rem; }
     .nav-brand .nav-title { display: none; }
+    .nav-brand .nav-icon { font-size: 1.3rem; }
 }
 
 /* ======= 版本检查 ======= */
@@ -930,3 +935,13 @@ body {
 .chapter-add-text{font-size:.85rem;color:var(--primary-light);font-weight:600}
 .form-group{text-align:left;margin-bottom:16px}
 .form-group label{display:block;font-size:.85rem;font-weight:700;color:var(--text-muted);margin-bottom:6px}
+
+/* ======= Extra narrow screens ======= */
+@media (max-width: 380px) {
+    .nav-brand { gap: 4px; }
+    .nav-brand .nav-icon { font-size: 1.1rem; }
+    .nav-font-toggle { padding: 3px 6px; font-size: .7rem; }
+    .nav-btn { padding: 6px 6px; }
+    .nav-btn .btn-icon { font-size: 1.1rem; }
+    .nav-links { gap: 0; }
+}

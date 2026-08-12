@@ -1363,7 +1363,9 @@
         var btnLogout = $("btn-logout");
         if (loggedIn) {
             btnAccount.classList.remove("hidden");
-            btnAccount.querySelector(".btn-text").textContent = authUsername;
+            var displayName = authUsername.length > 6 ? authUsername.substring(0, 6) + "…" : authUsername;
+            btnAccount.querySelector(".btn-text").textContent = displayName;
+            btnAccount.title = authUsername;
             btnSync.classList.remove("hidden");
             btnLogout.classList.remove("hidden");
         } else {
